@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Be My Valentine 💖</title>
+
+<style>
+  body {
+    height: 100vh;
+    margin: 0;
+    background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    overflow: hidden;
+  }
+
+  .screen {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .container {
+    text-align: center;
+  }
+
+  h1, h2 {
+    color: white;
+  }
+
+  /* Animated heart (stable replacement for GIF) */
+  .heart {
+    font-size: 60px;
+    animation: pulse 1.2s infinite;
+    margin: 20px 0 30px;
+  }
+
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+
+  .button-row {
+    position: relative;
+    width: 360px;
+    height: 120px;
+    margin: auto;
+  }
+
+  button {
+    padding: 14px 28px;
+    font-size: 20px;
+    border: none;
+    border-radius: 40px;
+    cursor: pointer;
+    position: absolute;
+    white-space: nowrap;
+    transition: transform 0.12s ease;
+  }
+
+  #yes {
+    background: #4CAF50;
+    color: white;
+    left: 40px;
+    top: 30px;
+  }
+
+  #no {
+    background: #f44336;
+    color: white;
+    left: 220px;
+    top: 30px;
+  }
+
+  .end-screen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: white;
+    padding: 20px;
+    position: relative;
+  }
+
+  .again {
+    position: absolute;
+    bottom: 18px;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.85);
+    color: #ff5f7e;
+    border: none;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<audio autoplay loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-love.mp3">
+</audio>
+
+<div class="screen" id="screen">
+  <div class="container">
+    <h1>8 years of ups and downs</h1>
+    <h2>Wanna continue for 80 more years, Saachi? 💘</h2>
+
+    <div class="heart">💖</div>
+
+    <div class="button-row">
+      <button id="yes">Yes 💖</button>
+      <button id="no">No 💔</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const noBtn = document.getElementById("no");
+  const yesBtn = document.getElementById("yes");
+  const screen = document.getElementById("screen");
+
+  let noScale = 1;
+  let yesScale = 1;
+
+  // Start from 1,00,001 (Indian lakh system)
+  let loveCount = parseInt(localStorage.getItem("loveCount")) || 100000;
+
+  document.addEventListener("pointermove", (e) => {
+    const rect = noBtn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+
+    const dx = cx - e.clientX;
+    const dy = cy - e.clientY;
+    const distance = Math.hypot(dx, dy);
+
+    if (distance < 120) {
+      const speed = 18;
+      let newX = noBtn.offsetLeft + (dx / distance) * speed;
+      let newY = noBtn.offsetTop + (dy / distance) * speed;
+
+      const maxX = window.innerWidth - rect.width;
+      const maxY = window.innerHeight - rect.height;
+
+      noBtn.style.left = Math.max(0, Math.min(maxX, newX)) + "px";
+      noBtn.style.top = Math.max(0, Math.min(maxY, newY)) + "px";
+
+      if (noScale > 0.5) noScale -= 0.05;
+      if (yesScale < 3) yesScale += 0.08;
+
+      noBtn.style.transform = `scale(${noScale})`;
+      yesBtn.style.transform = `scale(${yesScale})`;
+    }
+  });
+
+  yesBtn.addEventListener("click", () => {
+    loveCount++;
+    localStorage.setItem("loveCount", loveCount);
+
+    screen.innerHTML = `
+      <div class="end-screen">
+        <h1>YAYYYY!! 💖🥰</h1>
+        <h2>Tumhari choice hamesha acchi hoti hai, I know that 💕</h2>
+        <p>Btw what would I do without you 😘</p>
+        <h2>Love you ${loveCount.toLocaleString('en-IN')} ❤️</h2>
+        <button class="again" onclick="location.reload()">
+          should i propose again?
+        </button>
+      </div>
+    `;
+  });
+</script>
+
+</body>
+</html>
